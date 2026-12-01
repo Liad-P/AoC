@@ -6,6 +6,8 @@
   "java.autobuild.enabled": true,
   "java.configuration.updateBuildConfiguration": "automatic",
   "java.jdt.ls.vmargs": "-Xmx3G -Xms1G",
+  "rust-analyzer.linkedProjects": ["AoC2026/rust/Cargo.toml"],
+  "rust-analyzer.check.command": "clippy",
   "files.exclude": {
     "**/.classpath": true,
     "**/.project": true,
