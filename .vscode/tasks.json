@@ -30,6 +30,22 @@
                 "isDefault": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Run Rust Day",
+            "type": "shell",
+            "command": "cargo",
+            "args": ["run", "--release", "--bin", "day${input:dayNumber}"],
+            "options": { "cwd": "${workspaceFolder}/AoC2026/rust" },
+            "problemMatcher": ["$rustc"]
+        },
+        {
+            "label": "Test Rust Day",
+            "type": "shell",
+            "command": "cargo",
+            "args": ["test", "--bin", "day${input:dayNumber}"],
+            "options": { "cwd": "${workspaceFolder}/AoC2026/rust" },
+            "problemMatcher": ["$rustc"]
         }
     ],
     "inputs": [
