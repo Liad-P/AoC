@@ -7,9 +7,13 @@ fn main() {
         .into_iter()
         .map(|l| l.parse::<i32>().unwrap())
         .collect();
-    let f: Vec<(i32, i32)> = frequency_map(nums).into_iter().collect();
-    part1(f.clone());
-    part2(f.clone());
+
+    let mut f: Vec<(i32, i32)> = frequency_map(nums).into_iter().collect();
+    f.sort_by(|(_, b1), (_, b2)| b2.cmp(b1));
+    let order_by_freq: Vec<i32> = f.iter().map(|(k, _)| *k).collect();
+
+    println!("Part 1: {:?}", product_of_top_n(order_by_freq.clone(), 3));
+    println!("Part 2: {:?}", product_of_top_n(order_by_freq.clone().into_iter().rev().collect(), 3));
 }
 
 fn frequency_map(i: Vec<i32>) -> HashMap<i32, i32> {
@@ -20,24 +24,9 @@ fn frequency_map(i: Vec<i32>) -> HashMap<i32, i32> {
         })
 }
 
-fn part2(mut f: Vec<(i32, i32)>){
-    println!("Part 2");
-    f.sort_by(|(_, b1), (_, b2)| b1.cmp(b2));
-    let result: i32 = f
+fn product_of_top_n(nums: Vec<i32>, n: i32) -> i32{
+    nums
         .into_iter()
-        .take(3)
-        .map(|(k, _)| k)
-        .product();
-    println!("{:?}", result);
-}
-
-fn part1(mut f: Vec<(i32, i32)>) {
-    println!("Part 1");
-    f.sort_by(|(_, b1), (_, b2)| b2.cmp(b1));
-    let result: i32 = f
-        .into_iter()
-        .take(3)
-        .map(|(k, _)| k)
-        .product();
-    println!("{:?}", result);
+        .take(n.try_into().unwrap())
+        .product()
 }
