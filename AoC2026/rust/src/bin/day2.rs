@@ -2,9 +2,7 @@ use std::{collections::HashMap, fs};
 
 fn main() {
     let f = fs::read_to_string("./inputs/day2.txt");
-    // println!("{}", f.expect("h").chars().collect::<String>());
 
-    // println!("{}", f.expect("Work pls").chars().fold(('r', 0), |(prev_char, c), cur_char| (cur_char, c + dist_btwn(prev_char, cur_char))).1);
     println!("{}", part1(f.expect("j")));
 }
 
