@@ -5,7 +5,24 @@ fn main() {
 
     let input = f.expect("Able to read input from file").replace("\n", "");
 
-    println!("Part 1: {}", part1(input));
+    // println!("Part 1: {}", part1(input));
+
+
+    let mut sorted = input
+            .chars()
+            .collect::<Vec<char>>();
+
+    sorted.sort_by_key(|c| "rvbgyo".find(*c).expect("plz"));
+    let sorted_string = sorted.iter().collect::<String>();
+
+    println!("{:?}", sorted_string);
+
+    println!("Len input: {:?}, Len sorted {:?}", input.len(), sorted_string.len());
+    
+
+    println!("Part 1: {:?}", part1(input));
+    println!("Part 2: {:?}", part1(sorted_string));
+    
 }
 
 fn part1(input: String) -> usize {
@@ -18,7 +35,7 @@ fn part1(input: String) -> usize {
         .1
 }
 
-fn create_colour_to_num_map() -> HashMap<char, usize>{
+fn create_colour_to_num_map() -> HashMap<char, usize> {
     let colour_to_values: Vec<(char, usize)> =
         "roygbv".chars().enumerate().map(|(n, c)| (c, n)).collect();
     let mut m = HashMap::new();
