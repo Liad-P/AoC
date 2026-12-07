@@ -1,3 +1,4 @@
+use aoc2026::timed;
 use std::{cmp::Reverse, collections::HashMap, fs};
 
 fn main() {
@@ -11,8 +12,8 @@ fn main() {
     freq_map.sort_by_key(|(_, v)| Reverse(*v));
     let order_by_freq: Vec<i32> = freq_map.iter().map(|(k, _)| *k).collect();
 
-    println!("Part 1: {:?}", product_of_top_n(order_by_freq.clone(), 3));
-    println!("Part 2: {:?}", product_of_top_n(order_by_freq.clone().into_iter().rev().collect(), 3));
+    timed("Part 1", || product_of_top_n(order_by_freq.clone(), 3));
+    timed("Part 2", || product_of_top_n(order_by_freq.clone().into_iter().rev().collect(), 3));
 }
 
 fn frequency_map(signal: Vec<i32>) -> HashMap<i32, i32> {

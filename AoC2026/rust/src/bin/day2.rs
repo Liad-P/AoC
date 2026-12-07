@@ -1,3 +1,4 @@
+use aoc2026::timed;
 use std::{collections::HashMap, fs};
 
 fn main() {
@@ -5,8 +6,8 @@ fn main() {
 
     let input = f.expect("Able to read input from file").replace("\n", "");
 
-    println!("Part 1: {:?}", part1(input.clone()));
-    println!("Part 2: {:?}", part2(input.clone()));
+    timed("Part 1", || part1(input.clone()));
+    timed("Part 2", || part2(input.clone()));
     
 }
 
