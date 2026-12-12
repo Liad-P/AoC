@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::convert::identity;
 use std::fmt::{self, Error};
 use std::fmt::Display;
@@ -48,6 +49,9 @@ fn part2(s: &str){
 
     let mut count = 0;
 
+    let mut square_set: HashSet<(Point, Point)> = HashSet::new();
+
+
 
     for p1 in 0..test.len(){
         for p2 in p1+1..test.len(){
@@ -58,23 +62,42 @@ fn part2(s: &str){
             }
             let x_dist = x_diff(&point1.coord, &point2.coord);
             let y_dist = y_diff(&point1.coord, &point2.coord);
-            if grid.get(Point { x: point1.coord.x + y_dist, y: point1.coord.y + x_dist }).is_some_and(|c| *c == '#') 
-                && grid.get(Point { x: point2.coord.x + y_dist, y: point2.coord.y + x_dist }).is_some_and(|c| *c == '#')
-                && {
+            let point3 = Point { x: point1.coord.x + y_dist, y: point1.coord.y + x_dist };
+            let point4 = Point { x: point2.coord.x + y_dist, y: point2.coord.y + x_dist };
+            let vec1 = calc_vector(&point1.coord, &point2.coord);
+            let vec2 = calc_vector(&point2.coord, &point4);
+            
+
+            if grid.get(point3).is_some_and(|c| *c == '#') 
+                && grid.get(point4).is_some_and(|c| *c == '#')
+                && are_vectors_perp(&vec1, &vec2)
+                && !square_set.iter().any(|(p1, p4)| *p1 == point1.coord && point4 == *p4)
+                {
+                println!("{:?}", vec1);
+                println!("{:?}", vec2);
+                println!("{:?}", point1.coord);
+                println!("{:?}", point2.coord);
+                let is_perp = are_vectors_perp(&vec1, &vec2);
+                println!("{is_perp}");
                 count += 1;
-                let mut testGrid = grid.clone();
-                testGrid
+                let mut test_grid = grid.clone();
+                test_grid
                 .replace_multi(&[point1.coord, point2.coord, 
-                    Point { x: point1.coord.x + y_dist, y: point1.coord.y + x_dist }, 
-                    Point { x: point2.coord.x + y_dist, y: point2.coord.y + x_dist }], |c| 'X')
+                    point3, 
+                    point4], |c| 'X')
                     .expect("should have worked");
-                println!("{testGrid}");
+                println!("{test_grid}");
+                square_set.insert((point1.coord, point4));
             }
         }
         
     }
 
     println!("Part 2: {:?}", count);
+}
+
+fn mid_pnt(p1: &Point, p2: &Point) -> Point{
+    Point { x: (p1.x + p2.x)/2, y: (p1.y + p2.y)/2 }
 }
 
 
@@ -87,13 +110,24 @@ fn y_diff(p1: &Point, p2: &Point) -> usize{
 }
 
 fn calc_vector(p1: &Point, p2: &Point) -> Vector2D{
-    Vector2D { x: (p2.x as isize) - (p1.x as isize), y: (p2.y as isize) - (p1.y as isize) }
+    Vector2D { delta_x: (p2.x as isize) - (p1.x as isize), delta_y: (p2.y as isize) - (p1.y as isize) }
+}
+
+fn are_vectors_perp(vec1: &Vector2D, vec2: &Vector2D) -> bool{
+    if vec1.delta_x == 0 && vec1.delta_y != 0 {
+        return vec1.delta_y == vec2.delta_x
+    }
+    else if vec1.delta_y == 0 && vec1.delta_x != 0{
+        return vec1.delta_x == vec2.delta_y
+    }
+
+    (vec1.delta_y*vec2.delta_y)/(vec1.delta_x*vec2.delta_x) == -1
 }
 
 #[derive(Debug, Clone, Copy)]
 struct Vector2D{
-    x: isize,
-    y: isize
+    delta_x: isize,
+    delta_y: isize
 }
 
 #[derive(Debug, Clone)]
@@ -170,7 +204,7 @@ impl<V: Copy + Display> fmt::Display for Grid<V> {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq)]
 struct Point {
     x: usize,
     y: usize
