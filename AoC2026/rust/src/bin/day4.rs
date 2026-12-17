@@ -8,7 +8,15 @@ fn main() {
 
     let binding = f.expect("There must be an input");
 
-    let lines  = binding.lines();
+    // part1(binding);
+
+    part2(binding);
+
+    
+}
+
+fn part1(input: String){
+    let lines  = input.lines();
     // let lines = Vec::from(["?rv"]);
 
     let mut total_instructions: usize = 0;
@@ -50,6 +58,48 @@ fn main() {
     }
     println!("Total instructions: {:?}", total_instructions);
 }
+
+fn part2(input: String){
+    let temp_input = input.replace("\n", "");
+    let combined_input  = temp_input.as_str();
+    // let lines = Vec::from(["?rv"]);
+
+    let mut total_instructions: usize = 0;
+
+    'barcode_code_loop: for i in 1..=combined_input.len(){
+        let mut barcode_split: Vec<String> = Vec::new();
+        let mut remaining_barcode = combined_input;
+        loop {
+            let split: Option<(&str, &str)> = remaining_barcode.split_at_checked(i);
+            if split.is_none() {
+                barcode_split.push(remaining_barcode.to_string());
+                break;
+            }
+            let (left, right) = split.expect("Must exist here");
+            barcode_split.push(left.to_string());
+            remaining_barcode = right;
+        }
+
+        let mut important_barcodes: HashMap<usize, char> = HashMap::new();
+        println!("Barcode split: {:?}", barcode_split.clone());
+        for bar in barcode_split{
+            for important_char in bar.chars().enumerate().filter(|(_, c)| *c != '?'){
+                if important_barcodes.get(&important_char.0).is_some_and(|v| *v != important_char.1){
+                    println!("Broke on: {:?}",important_char);
+                    continue 'barcode_code_loop;
+                }else {
+                    important_barcodes.insert(important_char.0, important_char.1);
+                    println!("{:?}",important_char);
+                }
+            }
+        }
+        total_instructions += i;
+        println!("{:?}", i);
+        break 'barcode_code_loop;
+    }
+    println!("Total instructions: {:?}", total_instructions);
+}
+
 
 fn does_instruction_match_barcode(instructions: String, barcode: String) -> bool
 {
