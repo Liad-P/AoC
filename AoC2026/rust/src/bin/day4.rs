@@ -1,16 +1,15 @@
 use std::{collections::{HashMap, HashSet}, fmt::Alignment::Left, fs};
 
-fn main() {
+use aoc2026::timed;
 
+fn main() {
     let f = fs::read_to_string("./inputs/day4.txt");
 
     let binding = f.expect("There must be an input");
 
-    // part1(binding);
+    timed("Part 1",|| part1(binding.clone()));
 
-    part2(binding);
-
-    
+    timed("Part 2", || part2(binding.clone()));
 }
 
 fn part1(input: String){
@@ -18,23 +17,7 @@ fn part1(input: String){
     let mut total_instructions: usize = 0;
 
     for barcode in lines {
-        'barcode_code_loop: for i in 1..=barcode.len(){
-            let barcode_split: Vec<String> = split_str_at_every(barcode, i);
-
-            let mut important_barcodes: HashMap<usize, char> = HashMap::new();
-            for bar in barcode_split{
-                for important_char in bar.chars().enumerate().filter(|(_, c)| *c != '?'){
-                    if important_barcodes.get(&important_char.0).is_some_and(|v| *v != important_char.1){
-                        continue 'barcode_code_loop;
-                    }else {
-                        important_barcodes.insert(important_char.0, important_char.1);
-                    }
-                }
-            }
-            total_instructions += i;
-            break 'barcode_code_loop;
-
-        }
+        total_instructions += find_smallest_instruction_for_barcode(barcode);
     }
     println!("Total instructions: {:?}", total_instructions);
 }
@@ -42,26 +25,7 @@ fn part1(input: String){
 fn part2(input: String){
     let temp_input = input.replace("\n", "");
     let barcode  = temp_input.as_str();
-
-    let mut total_instructions: usize = 0;
-
-    'barcode_code_loop: for i in 1..=barcode.len(){
-        let barcode_split: Vec<String> = split_str_at_every(barcode, i);
-
-        let mut important_barcodes: HashMap<usize, char> = HashMap::new();
-        for sub_barcode in barcode_split{
-            for important_char in sub_barcode.chars().enumerate().filter(|(_, c)| *c != '?'){
-                if important_barcodes.get(&important_char.0).is_some_and(|v| *v != important_char.1){
-                    continue 'barcode_code_loop;
-                }else {
-                    important_barcodes.insert(important_char.0, important_char.1);
-                }
-            }
-        }
-        total_instructions += i;
-        break 'barcode_code_loop;
-    }
-    println!("Total instructions: {:?}", total_instructions);
+    println!("Total instructions: {:?}", find_smallest_instruction_for_barcode(barcode));
 }
 
 fn split_str_at_every(input_string: &str, n: usize) -> Vec<String>{
@@ -75,4 +39,24 @@ fn split_str_at_every(input_string: &str, n: usize) -> Vec<String>{
     result.push(left.to_string());
     result.append(&mut split_str_at_every(right, n));
     return result;
+}
+
+fn find_smallest_instruction_for_barcode(barcode: &str) -> usize{
+    'barcode_code_loop: for i in 1..=barcode.len(){
+        let barcode_split: Vec<String> = split_str_at_every(barcode, i);
+
+        let mut important_barcodes: HashMap<usize, char> = HashMap::new();
+        for sub_barcode in barcode_split{
+            for important_char in sub_barcode.chars().enumerate().filter(|(_, c)| *c != '?'){
+                if important_barcodes.get(&important_char.0).is_some_and(|v| *v != important_char.1){
+                    continue 'barcode_code_loop;
+                }else {
+                    important_barcodes.insert(important_char.0, important_char.1);
+                }
+            }
+        }
+        return i;
+    }
+    // It should never get here
+    return barcode.len();
 }
