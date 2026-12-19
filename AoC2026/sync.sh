@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Sync AoC2026/ into synthesis-labs/AoC_2026 under liad/, on branch "liad".
 #   AoC2026/<path> -> AoC_2026/liad/<path>
-# Usage: ./sync.sh [-p|--push] ["commit message"]   (prompts if no message given)
+# Usage: ./sync.sh [-p|--push] [-n|--dry-run] ["commit message"]   (prompts if no message given)
+#   --dry-run shows what would be committed, then undoes it (no commit, no push).
 set -euo pipefail
 
 REMOTE="git@github.com:synthesis-labs/AoC_2026.git"
@@ -12,10 +13,12 @@ DEST="$CLONE_DIR/liad"
 SELF="$(basename "${BASH_SOURCE[0]}")"
 
 PUSH=0
+DRY_RUN=0
 MSG=""
 for arg in "$@"; do
   case "$arg" in
     -p|--push) PUSH=1 ;;
+    -n|--dry-run) DRY_RUN=1 ;;
     *) MSG="$arg" ;;
   esac
 done
@@ -56,6 +59,17 @@ done
 
 cd "$CLONE_DIR"
 git add -A liad
+if (( DRY_RUN )); then
+  if git diff --cached --quiet; then
+    echo "Dry run: nothing new to commit."
+  else
+    git status --short
+    git diff --cached --stat | tail -1
+    echo "Dry run: the changes above would be committed to $BRANCH."
+  fi
+  git reset -q --hard
+  exit 0
+fi
 if git diff --cached --quiet; then
   echo "Nothing new to commit."
 else
